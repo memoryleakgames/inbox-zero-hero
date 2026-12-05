@@ -1,0 +1,37 @@
+# Inbox Zero Hero
+
+Studio-wide rules (stack, look, palette, tone, git) are in `../CLAUDE.md`. This file adds game-specific detail.
+Repo `memoryleakgames/inbox-zero-hero` (not created on GitHub yet), to be served at https://memoryleakgames.com/inbox-zero-hero/.
+`DESIGN.md` holds the design the owner approved on 5 Dec 2026 (full doc: https://claude.ai/artifact/Q54o7wmuvnzaTmxRqaToYC);
+change it when the rules change.
+
+## Layout
+Classic scripts sharing `window.IZH`; load order audio, sprites, mail, game, card, main.
+- `js/mail.js` – ALL player-facing writing: `CAST` (8 recurring senders), `MAIL` (message groups, each with the
+  first day it can appear and its rule tag; a message is `[from, subject, body, action]`, action R/A/S), wrong-call
+  `FOLLOWUPS` (keyed right action + action taken), snooze `RETURNS`, reply-all spawns, quick syncs, `WHY` (shown on a
+  wrong call), `DAYS` (rule cards), `TITLES`. Bodies stay at 25 words or fewer.
+- `js/sprites.js` – `PAL` and 32x32 shape lists (`b` outlined box, `r` rect, `l` line): one per cast id plus `envelope`
+  (the icon). `IZH.spriteCanvas(id, scale)` draws at whole scales.
+- `js/game.js` – the rules engine, no DOM: `IZH.TUNING` (all timing and counts), `new IZH.Run()`, `startDay()`,
+  `tick(dt)`, `act("R"|"A"|"S")`, `titleFor()`, `dayEmoji()`.
+- `js/card.js` – canvas pictures: `drawShare` (1080x1080 review card) and `drawPreview` (link preview / home card).
+- `js/main.js` – screens, swipe/keys/buttons, frame loop, pause, sharing. Console helpers: `IZH.debug.jump(day)`
+  (0 = Monday), `.end()`, `.burnout()`, `.run()`.
+- `tools/sim.js` – `node tools/sim.js` plays 300 bot runs per speed/accuracy and prints score, unread, burnout rate and
+  titles. Re-run after changing `TUNING` or the title thresholds.
+- `tools/make_images.py` – renders `images/social-card.png` (1200x630), `images/home-card.png` (1200x675) from
+  `social/card.html` and `icons/` from `tools/icon.html` with headless Edge.
+
+## Rules worth knowing
+- Every message has exactly one right action (snooze returns Mon–Wed accept reply or snooze). Precedence: boss >
+  invites > reply-all and URGENT > basics. Boss messages inside the reply-all/URGENT groups have action R.
+- Wrong call → a follow-up to the TOP of the inbox (same sender, same right action). Exceptions: replying to a
+  reply-all spawns three archive-me messages instead; archiving an invite spawns a nudge (top) and a quick sync.
+- Snoozed mail: Mon–Wed it returns next morning; from Thursday it returns 12 s later, angry, reply only.
+- Rule-group messages only appear from their day; everything else is shuffled across the week.
+- Saved data: `localStorage` keys `izh.best`, `izh.titles`, `izh.muted` only.
+- Short screens: every screen's main button must show at 700x260 under the arcade bar (tested; the play screen puts
+  the buttons in a right-hand column, rule/day-end/review screens put buttons in a side column).
+- Local server: launch config `inbox-zero-hero` (port 8180) in `memoryleakgames/.claude/launch.json` serves the
+  studio folder, so the game is at http://localhost:8180/inbox-zero-hero/.

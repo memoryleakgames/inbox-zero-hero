@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Inbox Zero Hero · MemoryLeak Games</title>
+  <meta name="description" content="Swipe your way to zero. Reply-all is coming. Sort a workweek of email, one message at a time.">
+  <meta name="theme-color" content="#FF6B57">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+
+  <link rel="canonical" href="https://memoryleakgames.com/inbox-zero-hero/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://memoryleakgames.com/inbox-zero-hero/">
+  <meta property="og:title" content="Inbox Zero Hero">
+  <meta property="og:description" content="Swipe your way to zero. Reply-all is coming.">
+  <meta property="og:image" content="https://memoryleakgames.com/inbox-zero-hero/images/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Inbox Zero Hero: a beige mail program with 99+ unread messages and a swipeable email card.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Inbox Zero Hero">
+  <meta name="twitter:description" content="Swipe your way to zero. Reply-all is coming.">
+  <meta name="twitter:image" content="https://memoryleakgames.com/inbox-zero-hero/images/social-card.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main id="app">
+    <div class="win" id="win">
+      <div class="titlebar">
+        <span class="tb-icon" id="tb-icon" aria-hidden="true"></span>
+        <span class="tb-title" id="tb-title">Inbox Zero Hero</span>
+        <span class="tb-stat" id="tb-clock" hidden></span>
+        <span class="tb-stat tb-score" id="tb-score" hidden></span>
+        <button type="button" class="tb-btn" id="pause-btn" aria-label="Pause" hidden>II</button>
+        <button type="button" class="tb-btn" id="mute-btn" aria-pressed="false" aria-label="Sound on">♪</button>
+      </div>
+
+      <div class="body">
+        <!-- Start -->
+        <section class="screen" id="s-start">
+          <div class="start-art" id="start-art" aria-hidden="true"></div>
+          <div class="start-text">
+            <h1>Inbox Zero Hero</h1>
+            <p class="dek">Swipe your way to zero. Reply-all is coming.</p>
+            <p class="how">One workweek of email. <b>Reply</b>, <b>archive</b> or <b>snooze</b> each message. 99 unread and you burn out.</p>
+            <div class="row">
+              <button type="button" class="btn primary" id="start-btn">Start Monday ▶</button>
+              <button type="button" class="btn" id="file-btn">Performance file</button>
+            </div>
+            <p class="fine" id="best-line"></p>
+          </div>
+        </section>
+
+        <!-- Morning rule card -->
+        <section class="screen" id="s-rule" hidden>
+          <div class="memo">
+            <p class="kicker" id="r-kicker">Monday · new rule</p>
+            <h2 id="r-title">The basics</h2>
+            <p id="r-text"></p>
+            <p class="ex" id="r-ex"></p>
+            <p class="fine" id="r-prec"></p>
+          </div>
+          <div class="side">
+            <button type="button" class="btn primary" id="r-go">Start Monday ▶</button>
+            <p class="keys">Swipe the card, tap the buttons, or use ← ↑ → (A W D).</p>
+          </div>
+        </section>
+
+        <!-- Playing -->
+        <section class="screen play" id="s-play" hidden>
+          <div class="stage" id="stage">
+            <div class="card" id="card" aria-live="polite">
+              <div class="c-head">
+                <span class="avatar" id="c-avatar"></span>
+                <span class="c-from"><b id="c-name"></b><span id="c-meta"></span></span>
+              </div>
+              <div class="c-badges" id="c-badges"></div>
+              <div class="c-subj" id="c-subj"></div>
+              <div class="c-body" id="c-body"></div>
+              <div class="stamp" id="c-stamp"></div>
+            </div>
+            <div class="empty" id="empty" hidden>
+              <b>Inbox zero.</b>
+              <span>Enjoy it. It won't last.</span>
+            </div>
+            <div class="toast" id="toast" hidden></div>
+          </div>
+          <div class="actions">
+            <div class="meter"><span class="unread" id="unread">0</span><span class="u-label">unread</span><span class="mult" id="mult"></span></div>
+            <button type="button" class="act a-archive" data-act="A"><span class="arr">←</span> Archive</button>
+            <button type="button" class="act a-snooze" data-act="S"><span class="arr">↑</span> Snooze</button>
+            <button type="button" class="act a-reply" data-act="R">Reply <span class="arr">→</span></button>
+          </div>
+          <div class="pause" id="pause" hidden>
+            <div class="memo">
+              <h2>Paused</h2>
+              <p id="p-rule"></p>
+              <div class="row">
+                <button type="button" class="btn primary" id="resume-btn">Resume ▶</button>
+                <button type="button" class="btn" id="quit-btn">Quit</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- End of a day -->
+        <section class="screen" id="s-dayend" hidden>
+          <div class="memo">
+            <p class="kicker" id="d-kicker">5:00 PM</p>
+            <h2 id="d-title">Monday is done.</h2>
+            <p id="d-stats"></p>
+            <p class="ex" id="d-next"></p>
+          </div>
+          <div class="side">
+            <button type="button" class="btn primary" id="d-go">Next ▶</button>
+          </div>
+        </section>
+
+        <!-- Friday 5 PM, or burnout -->
+        <section class="screen" id="s-end" hidden>
+          <div class="memo review">
+            <p class="kicker" id="e-kicker">Performance review</p>
+            <h2 id="e-title"></h2>
+            <p class="e-line" id="e-line"></p>
+            <p class="e-stats" id="e-stats"></p>
+            <p class="e-days" id="e-days"></p>
+            <img class="e-card" id="e-card" alt="Your performance review card">
+          </div>
+          <div class="side">
+            <button type="button" class="btn primary" id="share-btn">Share ▶</button>
+            <button type="button" class="btn" id="save-btn">Save image</button>
+            <button type="button" class="btn" id="again-btn">Play again</button>
+            <button type="button" class="btn small" id="e-file-btn">Performance file</button>
+            <p class="status" id="e-status" role="status"></p>
+          </div>
+          <canvas id="share-card" width="1080" height="1080" hidden></canvas>
+        </section>
+
+        <!-- Earned titles -->
+        <section class="screen" id="s-file" hidden>
+          <div class="file">
+            <h2>Performance file</h2>
+            <p class="fine" id="f-note"></p>
+            <ul class="titles" id="f-list"></ul>
+          </div>
+          <div class="side">
+            <button type="button" class="btn primary" id="f-back">Back</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/mail.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/main.js"></script>
+  <script src="https://memoryleakgames.com/brand/arcade-bar.js" defer></script>
+  <script src="https://memoryleakgames.com/brand/home-screen-tip.js" defer></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4a791e67596e4e0abd8a92e2fd5c1e85"}'></script>
+</body>
+</html>

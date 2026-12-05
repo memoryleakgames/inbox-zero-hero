@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--
+  Source for the link preview (images/social-card.png, 1200x630) and the home page card (images/home-card.png,
+  1200x675, add ?shot). Rendered with headless Edge by tools/make_images.py.
+-->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#FF6B57;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="../js/sprites.js"></script>
+<script src="../js/card.js"></script>
+<script>
+  const home = new URLSearchParams(location.search).has("shot");
+  IZH.fontsReady().then(function () { IZH.drawPreview(document.getElementById("c"), home ? "home" : "wide"); });
+</script>
+</body></html>
