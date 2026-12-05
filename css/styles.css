@@ -138,6 +138,7 @@ p { margin: 0 0 10px; }
 .act:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--k); }
 .a-archive { background: var(--sky); } .a-snooze { background: var(--sunny); } .a-reply { background: var(--glow); }
 .arr { font-weight: 800; }
+.hint { display: block; font-size: 13px; font-weight: 500; line-height: 1.2; }
 .pause { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
   padding: 16px; background: rgba(250, 247, 240, .94); }
 .pause .memo { flex: none; max-width: 460px; background: #fff; border: 3px solid var(--k); box-shadow: 5px 5px 0 var(--k); padding: 16px; }
@@ -199,7 +200,8 @@ p { margin: 0 0 10px; }
   .stamp { font-size: 26px; }
   .actions { gap: 8px; }
   .unread { font-size: 28px; }
-  .act { min-height: 36px; font-size: 16px; box-shadow: 3px 3px 0 var(--k); }
+  .act { min-height: 36px; font-size: 16px; line-height: 1.1; box-shadow: 3px 3px 0 var(--k); }
+  .hint { font-size: 12px; }
   .toast { bottom: 14px; padding: 4px 10px; font-size: 14px; }
   h1 { font-size: 30px; } h2 { font-size: 24px; }
   p { margin-bottom: 6px; }
@@ -219,4 +221,8 @@ p { margin: 0 0 10px; }
   .meter .u-label { font-size: 13px; }
   .e-stats { font-size: 14px; }
   .titles li { padding: 2px 8px; }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 420px) {
+  .act { min-width: 0; }
+  .hint { font-size: 12px; }
 }

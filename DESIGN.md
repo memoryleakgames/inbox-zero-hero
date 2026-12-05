@@ -8,12 +8,15 @@ Full design doc: https://claude.ai/artifact/Q54o7wmuvnzaTmxRqaToYC. This is the 
 - A beige dial-up mail program ("You've received mail!") full of modern problems. Deliberately not Click-o-Mania's
   desktop: a different window, a whole week, cards instead of a board.
 - One message on screen. Reply (swipe right, → or D), Archive (left, ← or A), Snooze (up, ↑ or W). Buttons do the same.
-- Monday 9 AM to Friday 5 PM, about 60 s of real time a day, ~5–6 minutes a run. Mail arrives on its own, faster each
-  day; unread carries over.
+- Monday 9 AM to Friday 5 PM, about 75 s of real time a day, ~6–7 minutes a run. Mail arrives on its own, faster each
+  day; unread carries over. Monday is a warm-up: no burnout. (Slowed on 5 Dec 2026 after the owner's playtest: tuned
+  for a player taking ~4 s a card, who now reaches Friday; zero unread needs ~2 s a card.)
 
 ## Rules (one new rule a day; they stack)
-- Mon basics: reply to questions for you, archive newsletters/FYIs, snooze "later" stuff (it returns next morning,
-  when you may reply or snooze again).
+- Mon basics, one question: does it need you? Now → reply; someday → snooze (it returns next morning, when you may
+  reply or snooze again); never → archive. The subject line carries the answer: reply subjects are questions to you,
+  snooze subjects say "later" (no rush, next month), archive subjects are FYIs, newsletters and notifications. The
+  body is the joke, not the clue. The buttons repeat it ("needs you: now / someday / never").
 - Tue: anything from the boss gets a reply. Wed: replying to a reply-all spawns three more; archive it.
 - Thu: URGENT means nothing unless it's the boss (archive); snoozed mail returns the same day, angrier: reply.
 - Fri: reply to accept invites; archiving one breeds a quick sync and a nudge. 4 PM rush.

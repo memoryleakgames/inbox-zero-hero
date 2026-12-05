@@ -6,16 +6,17 @@
 
   // ---- Tuning (seconds and message counts) ----
   const T = G.TUNING = {
-    DAY_SECONDS: 60,                 // 9 AM to 5 PM
-    OVERNIGHT: [4, 7, 10, 13, 12],    // new mail already waiting at 9 AM, Mon..Fri (plus anything carried over)
-    ARRIVALS: [12, 16, 20, 24, 24],  // new mail during the day
+    DAY_SECONDS: 75,                 // 9 AM to 5 PM
+    OVERNIGHT: [3, 5, 7, 9, 10],       // new mail already waiting at 9 AM, Mon..Fri (plus anything carried over)
+    ARRIVALS: [10, 13, 17, 20, 22],  // new mail during the day
     RULE_SHARE: [0, 0.35, 0.35, 0.35, 0.45], // share of a day's new mail drawn from that day's rule
     FRIDAY_RUSH: 0.7,                // < 1 packs Friday's arrivals toward 5 PM
     QUIET_END: 4,                    // no new mail in the last seconds of a day, so zero unread is possible
     BURNOUT: 99,
+    SAFE_DAYS: 1,                    // no burnout on the first days (Monday is a warm-up)
     POINTS: 10,
     STREAK_X2: 5, STREAK_X3: 10,     // right calls in a row for each multiplier
-    HESITATE: 4,                     // seconds of dithering (with mail waiting) that ends a streak
+    HESITATE: 6,                     // seconds of dithering (with mail waiting) that ends a streak
     RETURN_DELAY: 12,                // Thu/Fri: snoozed mail comes back this many seconds later
     SPAWN_DELAYS: [0.6, 1.3, 2.1]    // reply-all fallout lands this long after you reply
   };
@@ -139,7 +140,7 @@
   };
 
   Run.prototype.checkBurnout = function () {
-    if (this.state === "day" && this.inbox.length >= T.BURNOUT) {
+    if (this.state === "day" && this.day >= T.SAFE_DAYS && this.inbox.length >= T.BURNOUT) {
       this.state = "burnout";
       this.days[this.day].burnout = true;
       this.days[this.day].unread = this.inbox.length;
@@ -169,7 +170,7 @@
     this.pending = [];
     this.days[this.day].unread = this.inbox.length;
     this.state = this.day >= 4 ? "done" : "dayEnd";
-    if (this.day < 4 && this.inbox.length >= T.BURNOUT) { this.state = "burnout"; this.days[this.day].burnout = true; }
+    if (this.day < 4 && this.day >= T.SAFE_DAYS && this.inbox.length >= T.BURNOUT) { this.state = "burnout"; this.days[this.day].burnout = true; }
   };
 
   Run.prototype.multiplier = function () {

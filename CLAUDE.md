@@ -30,6 +30,9 @@ Classic scripts sharing `window.IZH`; load order audio, sprites, mail, game, car
 - Wrong call → a follow-up to the TOP of the inbox (same sender, same right action). Exceptions: replying to a
   reply-all spawns three archive-me messages instead; archiving an invite spawns a nudge (top) and a quick sync.
 - Snoozed mail: Mon–Wed it returns next morning; from Thursday it returns 12 s later, angry, reply only.
+- Basic messages must be sortable from the subject alone: reply subjects end in "?", snooze subjects say when
+  (later, no rush, next month), archive subjects are neither. Keep that true when adding mail.
+- Monday can't burn out (`TUNING.SAFE_DAYS`). Pace is tuned so a ~4 s/card player finishes the week (`node tools/sim.js`).
 - Rule-group messages only appear from their day; everything else is shuffled across the week.
 - Saved data: `localStorage` keys `izh.best`, `izh.titles`, `izh.muted` only.
 - Short screens: every screen's main button must show at 700x260 under the arcade bar (tested; the play screen puts

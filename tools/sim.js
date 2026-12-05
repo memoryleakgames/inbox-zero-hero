@@ -22,7 +22,7 @@ function play(secs, acc) {
   }
   return run;
 }
-const bots = [[1.5, 0.98], [2, 0.95], [2.5, 0.9], [3, 0.85], [4, 0.8], [5, 0.7], [8, 0.6]];
+const bots = [[1.5, 0.98], [2, 0.95], [2.5, 0.9], [3, 0.9], [4, 0.85], [5, 0.75], [6, 0.7], [8, 0.6]];
 for (const [s, a] of bots) {
   const N = 300, titles = {}; let score = 0, unread = 0, sorted = 0, burn = 0, days = 0;
   for (let i = 0; i < N; i++) {
