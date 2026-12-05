@@ -106,11 +106,38 @@
     wrap(ctx, body, w - 48).slice(0, 4).forEach(function (line, i) { text(ctx, line, l + 24, y + 44 + i * 36, "400 28px Rubik, sans-serif", C.ink); });
   }
 
+  // The home page card crops the sides (down to about a square), so everything that matters sits in the middle.
+  function drawHome(ctx, W, H) {
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = C.coral; ctx.fillRect(0, 0, W, 96); ctx.fillStyle = C.k; ctx.fillRect(0, 96, W, 6);
+    ctx.font = "800 44px Rubik, sans-serif";
+    const tw = ctx.measureText("Inbox Zero Hero").width, tx = (W - tw - 80) / 2;
+    G.drawSprite(ctx, "envelope", tx, 16, 2);
+    text(ctx, "Inbox Zero Hero", tx + 80, 64, "800 44px Rubik, sans-serif", C.ink);
+    // The card stack, centred
+    const cw = 560, ch = 330, cl = (W - cw) / 2, ct = 140;
+    box(4, ctx, cl + 20, ct + 20, cw, ch, C.beige);
+    box(4, ctx, cl + 10, ct + 10, cw, ch, C.white);
+    ctx.save();
+    ctx.translate(W / 2, ct + ch / 2); ctx.rotate(-0.035); ctx.translate(-W / 2, -(ct + ch / 2));
+    sampleCard(ctx, cl, ct, cw, ch, "gary", "Gary Pruitt", "Facilities · 9:02 AM", "Who took my stapler",
+      "Whoever took the good stapler from desk 4B: I am not angry. I am disappointed.", "Reply-all · 412 people");
+    ctx.restore();
+    // Buttons
+    const by = 540, bw = 180, gap = 18, bl = (W - 3 * bw - 2 * gap) / 2;
+    [["← Archive", C.sky], ["↑ Snooze", C.sunny], ["Reply →", C.glow]].forEach(function (b, i) {
+      const x = bl + i * (bw + gap);
+      box(4, ctx, x, by, bw, 64, b[1], 6);
+      text(ctx, b[0], x + bw / 2, by + 43, "700 28px Rubik, sans-serif", C.k, "center");
+    });
+  }
+
   // mode "wide" = 1200x630 link preview, "home" = 1200x675 home page card.
   G.drawPreview = function (cv, mode) {
     const W = 1200, H = mode === "home" ? 675 : 630, ctx = cv.getContext("2d");
     cv.width = W; cv.height = H;
     ctx.imageSmoothingEnabled = false;
+    if (mode === "home") return drawHome(ctx, W, H);
     ctx.fillStyle = C.coral; ctx.fillRect(0, 0, W, H);
     const top = mode === "home" ? 40 : 30, bh = H - top * 2 - 10;
     // Window
