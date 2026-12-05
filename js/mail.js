@@ -367,7 +367,7 @@
     mmm: { name: "Middle Management Material", line: "A tidy inbox and a nagging feeling you should be delegating." },
     ras: { name: "Reply-All Survivor", line: "You started three reply-all storms and lived to tell 412 people." },
     qq: { name: "Quietly Quitting", line: "You reached Friday by doing the minimum. Legally, that counts." },
-    meets: { name: "Meets Expectations", line: "Not great, not terrible. Your review will be copied from last year's." },
+    meets: { name: "Meets Expectations", line: "Fine. Adequate. Your review will be copied from last year's." },
     b1: { name: "Out of Office: Monday", line: "Burned out before Monday lunch. A company record." },
     b2: { name: "Out of Office: Tuesday", line: "Tuesday took you down. Tuesday takes everyone eventually." },
     b3: { name: "Out of Office: Wednesday", line: "Halfway through the week, all the way through your patience." },
