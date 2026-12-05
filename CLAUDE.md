@@ -3,7 +3,8 @@
 Studio-wide rules (stack, look, palette, tone, git) are in `../CLAUDE.md`. This file adds game-specific detail.
 Repo `memoryleakgames/inbox-zero-hero` (not created on GitHub yet), to be served at https://memoryleakgames.com/inbox-zero-hero/.
 `DESIGN.md` holds the design the owner approved on 5 Dec 2026 (full doc: https://claude.ai/artifact/Q54o7wmuvnzaTmxRqaToYC);
-change it when the rules change.
+change it when the rules change. Writing review doc (all player-facing copy, generated from mail.js on 5 Dec 2026):
+https://claude.ai/artifact/UUABse9tRrGY4doxvKiXcH
 
 ## Layout
 Classic scripts sharing `window.IZH`; load order audio, sprites, mail, game, card, main.
