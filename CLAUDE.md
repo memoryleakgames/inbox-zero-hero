@@ -16,13 +16,26 @@ Classic scripts sharing `window.IZH`; load order audio, sprites, mail, game, car
   (the icon). `IZH.spriteCanvas(id, scale)` draws at whole scales.
 - `js/game.js` – the rules engine, no DOM: `IZH.TUNING` (all timing and counts), `new IZH.Run()`, `startDay()`,
   `tick(dt)`, `act("R"|"A"|"S")`, `titleFor()`, `dayEmoji()`.
-- `js/card.js` – canvas pictures: `drawShare` (1080x1080 review card) and `drawPreview` (link preview / home card).
+- `js/card.js` – canvas pictures: `drawShare` (1080x1080 review card, studio look) and `drawPreview` (link preview / home
+  card, both showing the HyperMail client via `drawClient`; keep it in step with the play screen's CSS).
 - `js/main.js` – screens, swipe/keys/buttons, frame loop, pause, sharing. Console helpers: `IZH.debug.jump(day)`
   (0 = Monday), `.end()`, `.burnout()`, `.run()`.
 - `tools/sim.js` – `node tools/sim.js` plays 300 bot runs per speed/accuracy and prints score, unread, burnout rate and
   titles. Re-run after changing `TUNING` or the title thresholds.
 - `tools/make_images.py` – renders `images/social-card.png` (1200x630), `images/home-card.png` (1200x675) from
   `social/card.html` and `icons/` from `tools/icon.html` with headless Edge.
+
+## Look (refit, 5 Dec 2026)
+- Play screen = the game's world: **HyperMail Online**, a mid-90s dial-up mail client (`section.hm` in index.html,
+  outside the studio window; `#app` is hidden while playing). Navy/teal chrome, gold bevelled toolbar, pixel font
+  (Pixelify Sans) for chrome labels only; mail text and all numbers in Rubik (the pixel 8 reads as an S).
+  Desktop: toolbar, folders (live counts), message list (next subjects), preview pane you swipe. Upright phone:
+  folder strip, 3-row list, preview, toolbar at the bottom. 700x260: preview + toolbar column.
+- Menus (start, rule, day end, review, file, pause) and the share card stay in the studio look.
+- Only dial-up touch: the "You've received mail!" banner + chime (when an empty inbox fills, or after 10 s of quiet,
+  at most every 20 s). The owner turned down a connecting screen, in-world endings and a speed meter.
+- HyperMail sprites in sprites.js: `tArchive|tSnooze|tReply` (32), `fInbox|fSnooze|fArchive|fSent|hmLogo` (16; draw
+  with `spriteCanvas(id, scale, 16)`).
 
 ## Rules worth knowing
 - Every message has exactly one right action (snooze returns Mon–Wed accept reply or snooze). Precedence: boss >

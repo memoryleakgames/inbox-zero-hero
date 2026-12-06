@@ -7,10 +7,10 @@
   const SITE_URL = "https://memoryleakgames.com/inbox-zero-hero/";
   const WORD = { R: "REPLIED", A: "ARCHIVED", S: "SNOOZED" };
   const ACCENTS = ["#FFC845", "#3DA5F4", "#FF6B57", "#7A5CFF", "#80FF84"];
-  const narrow = window.matchMedia("(max-width: 420px)");
   const touch = window.matchMedia && matchMedia("(pointer: coarse)").matches;
 
   let run = null, paused = false, last = 0, screen = "start", played = false, toastTimer = 0;
+  let filed = { A: 0, R: 0 }, lastArrival = 0, lastBanner = -99, mailTimer = 0;
   let best = 0, titles = [];
   try {
     best = +(localStorage.getItem("izh.best") || 0);
@@ -27,9 +27,8 @@
   function show(id) {
     screen = id;
     ["start", "rule", "play", "dayend", "end", "file"].forEach(function (s) { $("s-" + s).hidden = s !== id; });
-    const playing = id === "play";
-    $("tb-clock").hidden = $("tb-score").hidden = $("pause-btn").hidden = !playing;
-    if (!playing) $("tb-title").textContent = "Inbox Zero Hero";
+    // The play screen is the HyperMail client, full screen; every other screen sits in the studio window.
+    $("app").hidden = id === "play";
     const btn = document.querySelector("#s-" + id + " .btn.primary");
     if (btn && !touch) btn.focus({ preventScroll: true });
   }
@@ -58,6 +57,7 @@
 
   function newRun() {
     run = new G.Run();
+    filed = { A: 0, R: 0 };
     G.sound.unlock();
     G.sound.dialup();
   }
@@ -68,8 +68,11 @@
     $("pause").hidden = true;
     show("play");
     renderCard(true);
+    renderList();
     hud();
     last = performance.now();
+    lastArrival = 0; lastBanner = -99;
+    if (run.inbox.length) gotMail();
   }
 
   function showDayEnd() {
@@ -162,7 +165,8 @@
     stamp.className = "stamp"; stamp.textContent = "";
     fillAvatar($("c-avatar"), m.from);
     $("c-name").textContent = G.senderName(m.from);
-    $("c-meta").textContent = (G.isCast(m.from) ? G.CAST[m.from].role + " · " : "") + m.at;
+    $("c-role").textContent = G.isCast(m.from) ? "(" + G.CAST[m.from].role + ")" : "";
+    $("c-meta").textContent = G.DAYS[Math.max(0, run.day)].short + " " + m.at;
     const badges = $("c-badges");
     badges.textContent = "";
     badgesFor(m).forEach(function (b) {
@@ -175,6 +179,40 @@
     if (fresh !== false) { card.classList.remove("enter"); void card.offsetWidth; card.classList.add("enter"); }
   }
 
+  // The message list: the open message first (highlighted), then what's coming.
+  const LIST_ROWS = 9;
+  function renderList() {
+    const list = $("hm-list"), box = run ? run.inbox : [];
+    list.textContent = "";
+    box.slice(0, LIST_ROWS).forEach(function (m, i) {
+      const li = document.createElement("li");
+      li.className = i === 0 ? "sel" : "";
+      const tag = badgesFor(m)[0];
+      const f = document.createElement("span"); f.className = "l-from"; f.textContent = G.senderName(m.from);
+      const sj = document.createElement("span"); sj.className = "l-subj";
+      if (tag) { const t = document.createElement("i"); t.className = "l-tag " + tag[0]; t.textContent = tag[0] === "all" ? "ALL" : tag[0] === "invite" ? "INVITE" : tag[0] ? "BACK" : "RE"; sj.appendChild(t); }
+      sj.appendChild(document.createTextNode(m.subj));
+      const at = document.createElement("span"); at.className = "l-at"; at.textContent = m.at;
+      li.appendChild(f); li.appendChild(sj); li.appendChild(at);
+      list.appendChild(li);
+    });
+    if (box.length > LIST_ROWS) {
+      const li = document.createElement("li");
+      li.className = "more"; li.textContent = "+ " + (box.length - LIST_ROWS) + " more unread";
+      list.appendChild(li);
+    }
+  }
+
+  // "You've received mail!": after a quiet spell, or when an empty inbox fills.
+  function gotMail() {
+    lastBanner = run ? run.t : 0;
+    const el = $("gotmail");
+    el.hidden = false; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+    G.sound.gotMail();
+    clearTimeout(mailTimer);
+    mailTimer = setTimeout(function () { el.hidden = true; }, 1700);
+  }
+
   function hud() {
     if (!run) return;
     const n = run.inbox.length, u = $("unread");
@@ -183,12 +221,15 @@
     const mult = run.multiplier(), mel = $("mult");
     mel.textContent = mult > 1 ? "x" + mult : "";
     mel.style.opacity = mult > 1 ? String(1 - 0.6 * Math.min(1, run.idle / T.HESITATE)) : "";
-    $("tb-title").textContent = narrow.matches ? "Inbox" : "Inbox (" + n + ")";
+    $("hm-folder").textContent = "Inbox (" + n + ")";
     $("tb-clock").textContent = G.DAYS[Math.max(0, run.day)].short + " " + G.clock(run.t);
     $("tb-score").textContent = run.score.toLocaleString();
-    const stage = $("stage");
-    stage.classList.toggle("stacked", n > 1);
-    stage.classList.toggle("deep", n > 5);
+    let snoozed = run.morning.length;
+    run.pending.forEach(function (p) { if (p.msg.kind === "back") snoozed++; });
+    $("f-inbox").textContent = n;
+    $("f-snoozed").textContent = snoozed;
+    $("f-archive").textContent = filed.A;
+    $("f-sent").textContent = filed.R;
   }
 
   // ---- Acting on the top card ----
@@ -196,11 +237,13 @@
     if (screen !== "play" || paused || !run || run.state !== "day") return;
     const res = run.act(a);
     if (!res) return;
+    if (a !== "S") filed[a]++;
     flyOut(a, res, fromDrag);
     G.sound.whoosh(a);
     if (res.correct) G.sound.right(res.mult); else { G.sound.wrong(); toast(res.why); }
     if (res.spawned === "storm" && res.correct) toast("Reply sent to all 412 people. Brace yourself.");
     renderCard();
+    renderList();
     hud();
     after();
   }
@@ -316,8 +359,10 @@
       const wasEmpty = !run.inbox.length;
       const arrived = run.tick(dt);
       if (arrived.length) {
-        G.sound.chime();
+        if (wasEmpty || (run.t - lastArrival > 10 && run.t - lastBanner > 20)) gotMail(); else G.sound.chime();
+        lastArrival = run.t;
         if (wasEmpty || run.inbox[0] === arrived[0]) renderCard();
+        renderList();
       }
       hud();
       after();
@@ -415,17 +460,26 @@
   $("pause-btn").addEventListener("click", function () { G.sound.click(); pause(); });
   $("resume-btn").addEventListener("click", function () { G.sound.click(); resume(); });
   $("quit-btn").addEventListener("click", function () { G.sound.click(); showStart(); });
-  const mute = $("mute-btn");
+  const mutes = [$("mute-btn"), $("hm-mute")];
   function syncMute() {
-    mute.setAttribute("aria-pressed", G.sound.muted ? "true" : "false");
-    mute.setAttribute("aria-label", G.sound.muted ? "Sound off" : "Sound on");
+    mutes.forEach(function (m) {
+      m.setAttribute("aria-pressed", G.sound.muted ? "true" : "false");
+      m.setAttribute("aria-label", G.sound.muted ? "Sound off" : "Sound on");
+    });
   }
-  mute.addEventListener("click", function () { G.sound.setMuted(!G.sound.muted); syncMute(); G.sound.click(); });
+  mutes.forEach(function (m) { m.addEventListener("click", function () { G.sound.setMuted(!G.sound.muted); syncMute(); G.sound.click(); }); });
   syncMute();
 
   // Title bar icon and start-screen art.
   const icon = G.spriteCanvas("envelope", 1);
   $("tb-icon").appendChild(icon);
+  // HyperMail chrome icons: toolbar 32x32, folders 16x16, logo 16x16 at 2x.
+  document.querySelectorAll(".hm [data-ico]").forEach(function (el) {
+    const id = el.dataset.ico, small = id.charAt(0) === "f";
+    el.appendChild(G.spriteCanvas(id, 1, small ? 16 : 32));
+  });
+  $("hm-logo").appendChild(G.spriteCanvas("hmLogo", 2, 16));
+  $("gm-ico").appendChild(G.spriteCanvas("envelope", 1));
   (function () {
     const art = $("start-art");
     [["mum", 0, 0], ["gary", 34, 18], ["boss", 18, 46]].forEach(function (a, i) {

@@ -70,6 +70,9 @@
       });
       tone(350, 0.65, 0.4, "sawtooth", 0.018, 2200);
     }),
+    gotMail: play(function () {
+      [[784, 0], [1175, 0.14]].forEach(function (n) { tone(n[0], n[1], 0.22, "triangle", 0.08); });
+    }),
     dayEnd: play(function () {
       [[523, 0], [659, 0.1], [784, 0.2]].forEach(function (n) { tone(n[0], n[1], 0.16, "square", 0.05); });
     }),

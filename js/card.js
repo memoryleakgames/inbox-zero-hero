@@ -8,7 +8,8 @@
 
   G.fontsReady = function () {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    return Promise.all(["800 40px Rubik", "700 40px Rubik", "500 40px Rubik", "400 40px Rubik"].map(function (f) {
+    return Promise.all(["800 40px Rubik", "700 40px Rubik", "500 40px Rubik", "400 40px Rubik",
+      "700 40px 'Pixelify Sans'", "500 40px 'Pixelify Sans'"].map(function (f) {
       return document.fonts.load(f);
     })).catch(function () { /* fall back to system fonts */ });
   };
@@ -86,86 +87,134 @@
     text(ctx, "memoryleakgames.com/inbox-zero-hero", W / 2, 1050, "700 26px Rubik, sans-serif", C.k, "center");
   };
 
-  // A sample message card, for the previews.
-  function sampleCard(ctx, l, t, w, h, from, name, meta, subj, body, badge) {
-    box(5, ctx, l, t, w, h, C.white, 10);
-    box(4, ctx, l + 24, t + 22, 72, 72, C.white);
-    if (G.SPRITES[from]) G.drawSprite(ctx, from, l + 28, t + 26, 2);
-    text(ctx, name, l + 116, t + 54, "700 30px Rubik, sans-serif", C.ink);
-    text(ctx, meta, l + 116, t + 88, "400 24px Rubik, sans-serif", C.slate);
-    let y = t + 136;
-    if (badge) {
-      ctx.font = "700 22px Rubik, sans-serif";
-      const bw = ctx.measureText(badge).width + 24;
-      box(3, ctx, l + 24, y - 26, bw, 36, C.grape);
-      text(ctx, badge, l + 36, y, "700 22px Rubik, sans-serif", C.k);
-      y += 48;
-    }
-    text(ctx, subj, l + 24, y, "700 30px Rubik, sans-serif", C.ink);
-    ctx.font = "400 28px Rubik, sans-serif";
-    wrap(ctx, body, w - 48).slice(0, 4).forEach(function (line, i) { text(ctx, line, l + 24, y + 44 + i * 36, "400 28px Rubik, sans-serif", C.ink); });
+  // ---- HyperMail Online, drawn for the previews (matches the play screen in css/styles.css) ----
+  const HM = { navy: "#14213D", navy2: "#23365E", navyL: "#3E5688", teal: "#1C7C8C", tealL: "#4FB3C1", tealD: "#0E4C57",
+    gold: "#F4C542", goldL: "#FFE58A", goldD: "#9C7410", pale: "#E4ECF4", paleD: "#9AABBF", alt: "#F3F6FA" };
+  const PIX = "'Pixelify Sans', 'Courier New', monospace";
+
+  function bevel(ctx, l, t, w, h, fill, light, dark) {
+    ctx.fillStyle = C.k; ctx.fillRect(l, t, w, h);
+    ctx.fillStyle = dark; ctx.fillRect(l + 1, t + 1, w - 2, h - 2);
+    ctx.fillStyle = light; ctx.fillRect(l + 1, t + 1, w - 4, h - 4);
+    ctx.fillStyle = fill; ctx.fillRect(l + 3, t + 3, w - 6, h - 6);
+  }
+  function sunk(ctx, l, t, w, h, fill) {
+    ctx.fillStyle = C.k; ctx.fillRect(l, t, w, h);
+    ctx.fillStyle = HM.paleD; ctx.fillRect(l + 1, t + 1, w - 2, h - 2);
+    ctx.fillStyle = fill; ctx.fillRect(l + 3, t + 3, w - 4, h - 4);
+  }
+  function sprite(ctx, id, x, y, scale, size) {
+    // Sprites are drawn on a 32 grid; `size` 16 ones just use the top-left 16x16.
+    G.drawSprite(ctx, id, Math.round(x), Math.round(y), scale);
   }
 
-  // The home page card crops the sides (down to about a square), so everything that matters sits in the middle.
-  function drawHome(ctx, W, H) {
-    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = C.coral; ctx.fillRect(0, 0, W, 96); ctx.fillStyle = C.k; ctx.fillRect(0, 96, W, 6);
-    ctx.font = "800 44px Rubik, sans-serif";
-    const tw = ctx.measureText("Inbox Zero Hero").width, tx = (W - tw - 80) / 2;
-    G.drawSprite(ctx, "envelope", tx, 16, 2);
-    text(ctx, "Inbox Zero Hero", tx + 80, 64, "800 44px Rubik, sans-serif", C.ink);
-    // The card stack, centred
-    const cw = 560, ch = 330, cl = (W - cw) / 2, ct = 140;
-    box(4, ctx, cl + 20, ct + 20, cw, ch, C.beige);
-    box(4, ctx, cl + 10, ct + 10, cw, ch, C.white);
-    ctx.save();
-    ctx.translate(W / 2, ct + ch / 2); ctx.rotate(-0.035); ctx.translate(-W / 2, -(ct + ch / 2));
-    sampleCard(ctx, cl, ct, cw, ch, "gary", "Gary Pruitt", "Facilities · 9:02 AM", "Who took my stapler",
-      "Whoever took the good stapler from desk 4B: I am not angry. I am disappointed.", "Reply-all · 412 people");
-    ctx.restore();
-    // Buttons
-    const by = 540, bw = 180, gap = 18, bl = (W - 3 * bw - 2 * gap) / 2;
-    [["← Archive", C.sky], ["↑ Snooze", C.sunny], ["Reply →", C.glow]].forEach(function (b, i) {
-      const x = bl + i * (bw + gap);
-      box(4, ctx, x, by, bw, 64, b[1], 6);
-      text(ctx, b[0], x + bw / 2, by + 43, "700 28px Rubik, sans-serif", C.k, "center");
+  // The client window at (L, T), size W x H. Everything inside is laid out for W of about 680.
+  function drawClient(ctx, L, T, W, H) {
+    ctx.fillStyle = C.k; ctx.fillRect(L - 3, T - 3, W + 6, H + 6);
+    ctx.fillStyle = HM.navy; ctx.fillRect(L, T, W, H);
+    ctx.fillStyle = HM.navy2;
+    for (let y = T + 3; y < T + H; y += 6) for (let x = L + 3; x < L + W; x += 6) ctx.fillRect(x, y, 1, 1);
+    // Title bar
+    ctx.fillStyle = HM.teal; ctx.fillRect(L, T, W, 40);
+    ctx.fillStyle = HM.tealL; ctx.fillRect(L, T, W, 2);
+    ctx.fillStyle = HM.tealD; ctx.fillRect(L, T + 38, W, 2);
+    ctx.fillStyle = C.k; ctx.fillRect(L, T + 40, W, 2);
+    sprite(ctx, "hmLogo", L + 6, T + 4, 2);
+    text(ctx, "HyperMail", L + 46, T + 27, "700 20px " + PIX, HM.gold);
+    ctx.font = "700 20px " + PIX;
+    const hw = ctx.measureText("HyperMail ").width;
+    text(ctx, "Online", L + 46 + hw, T + 27, "500 20px " + PIX, C.white);
+    ctx.font = "500 20px " + PIX;
+    text(ctx, "· Inbox (99+)", L + 46 + hw + ctx.measureText("Online ").width, T + 27, "500 16px Rubik, sans-serif", "#DDF3F6");
+    text(ctx, "Fri 4:58 PM", L + W - 10, T + 27, "500 16px Rubik, sans-serif", C.white, "right");
+    // Toolbar
+    const tt = T + 42;
+    ctx.fillStyle = HM.navy2; ctx.fillRect(L, tt, W, 68);
+    ctx.fillStyle = C.k; ctx.fillRect(L, tt + 68, W, 2);
+    [["tArchive", "← Archive", "needs you: never"], ["tSnooze", "↑ Snooze", "needs you: someday"], ["tReply", "Reply →", "needs you: now"]]
+      .forEach(function (b, i) {
+        const x = L + 8 + i * 172;
+        bevel(ctx, x, tt + 8, 164, 52, HM.gold, HM.goldL, HM.goldD);
+        sprite(ctx, b[0], x + 8, tt + 18, 1);
+        text(ctx, b[1], x + 44, tt + 31, "700 19px " + PIX, C.k);
+        text(ctx, b[2], x + 44, tt + 49, "500 11px Rubik, sans-serif", C.k);
+      });
+    text(ctx, "99", L + W - 72, tt + 48, "800 38px Rubik, sans-serif", "#FF5A47", "right");
+    text(ctx, "unread", L + W - 10, tt + 46, "500 15px " + PIX, C.white, "right");
+    // Folders
+    const mt = tt + 78, mh = T + H - 8 - mt, fw = 128;
+    sunk(ctx, L + 8, mt, fw, mh, HM.pale);
+    [["fInbox", "Inbox", "99+"], ["fSnooze", "Snoozed", "4"], ["fArchive", "Archive", "37"], ["fSent", "Sent", "52"]].forEach(function (f, i) {
+      const y = mt + 8 + i * 28;
+      if (i === 0) { ctx.fillStyle = HM.navy2; ctx.fillRect(L + 12, y - 2, fw - 8, 26); }
+      sprite(ctx, f[0], L + 16, y + 3, 1);
+      text(ctx, f[1], L + 38, y + 17, "500 15px " + PIX, i === 0 ? C.white : C.ink);
+      text(ctx, f[2], L + fw, y + 17, "700 14px Rubik, sans-serif", i === 0 ? HM.gold : C.ink, "right");
     });
+    // Message list
+    const rl = L + 8 + fw + 8, rw = L + W - 8 - rl;
+    sunk(ctx, rl, mt, rw, 4 * 26 + 4, C.white);
+    [["Gary Pruitt", "ALL", "Who took my stapler", "9:02 AM"], ["Diane Whitlock", "", "k", "4:51 PM"],
+      ["Mum", "", "Are you alive?", "4:50 PM"], ["IT Helpdesk", "", "URGENT: password expires", "4:47 PM"]].forEach(function (r, i) {
+      const y = mt + 3 + i * 26;
+      ctx.fillStyle = i === 0 ? HM.goldL : i % 2 ? HM.alt : C.white; ctx.fillRect(rl + 3, y, rw - 4, 26);
+      text(ctx, r[0], rl + 10, y + 18, "700 14px Rubik, sans-serif", C.ink);
+      let x = rl + 130;
+      if (r[1]) { box(1, ctx, x, y + 5, 30, 16, C.grape); text(ctx, r[1], x + 15, y + 17, "700 11px " + PIX, C.white, "center"); x += 38; }
+      text(ctx, r[2], x, y + 18, (i === 0 ? "700" : "400") + " 14px Rubik, sans-serif", C.ink);
+      text(ctx, r[3], rl + rw - 8, y + 18, "400 13px Rubik, sans-serif", C.slate, "right");
+    });
+    // Preview pane
+    const pt = mt + 4 * 26 + 12, ph = T + H - 8 - pt;
+    sunk(ctx, rl, pt, rw, ph, C.white);
+    ctx.fillStyle = HM.pale; ctx.fillRect(rl + 3, pt + 3, rw - 4, 84);
+    ctx.fillStyle = HM.paleD; ctx.fillRect(rl + 3, pt + 87, rw - 4, 1);
+    box(1, ctx, rl + 14, pt + 13, 66, 66, C.white);
+    G.drawSprite(ctx, "gary", rl + 15, pt + 14, 2);
+    [["From:", "Gary Pruitt", " (Facilities)"], ["Subject:", "Who took my stapler", ""], ["Received:", "Fri 9:02 AM", ""]].forEach(function (f, i) {
+      const y = pt + 30 + i * 22;
+      text(ctx, f[0], rl + 94, y, "500 14px " + PIX, HM.navyL);
+      text(ctx, f[1], rl + 170, y, (i < 2 ? "700" : "400") + " 15px Rubik, sans-serif", C.ink);
+      if (f[2]) { ctx.font = "700 15px Rubik, sans-serif"; text(ctx, f[2], rl + 170 + ctx.measureText(f[1]).width, y, "400 15px Rubik, sans-serif", C.slate); }
+    });
+    box(1, ctx, rl + 14, pt + 98, 182, 22, C.grape);
+    text(ctx, "Reply-all · 412 people", rl + 105, pt + 114, "700 13px " + PIX, C.white, "center");
+    ctx.font = "400 19px Rubik, sans-serif";
+    wrap(ctx, "Whoever took the good stapler from desk 4B: I am not angry. I am disappointed.", rw - 32).slice(0, 3)
+      .forEach(function (line, i) { text(ctx, line, rl + 14, pt + 148 + i * 26, "400 19px Rubik, sans-serif", C.ink); });
+    // "You've received mail!"
+    ctx.font = "700 18px " + PIX;
+    const gw = ctx.measureText("You've received mail!").width + 58, gl = rl + rw - gw - 14, gt = T + H - 8 - 56;
+    ctx.fillStyle = C.k; ctx.fillRect(gl + 4, gt + 4, gw, 42);
+    bevel(ctx, gl, gt, gw, 42, HM.gold, HM.goldL, HM.goldD);
+    G.drawSprite(ctx, "envelope", gl + 6, gt + 5, 1);
+    text(ctx, "You've received mail!", gl + 44, gt + 27, "700 18px " + PIX, C.k);
   }
 
   // mode "wide" = 1200x630 link preview, "home" = 1200x675 home page card.
+  // The home card is cropped to about its middle square, so everything that matters sits in the middle.
   G.drawPreview = function (cv, mode) {
     const W = 1200, H = mode === "home" ? 675 : 630, ctx = cv.getContext("2d");
     cv.width = W; cv.height = H;
     ctx.imageSmoothingEnabled = false;
-    if (mode === "home") return drawHome(ctx, W, H);
+    if (mode === "home") {
+      ctx.fillStyle = C.coral; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = C.k; ctx.fillRect(0, 90, W, 6);
+      ctx.font = "800 46px Rubik, sans-serif";
+      const tw = ctx.measureText("Inbox Zero Hero").width, tx = (W - tw - 80) / 2;
+      G.drawSprite(ctx, "envelope", tx, 12, 2);
+      text(ctx, "Inbox Zero Hero", tx + 80, 62, "800 46px Rubik, sans-serif", C.ink);
+      drawClient(ctx, 262, 126, 676, 520);
+      return;
+    }
+    // Wide: studio title on the left, the HyperMail client on the right.
     ctx.fillStyle = C.coral; ctx.fillRect(0, 0, W, H);
-    const top = mode === "home" ? 40 : 30, bh = H - top * 2 - 10;
-    // Window
-    box(6, ctx, 40, top, 1110, bh, C.paper, 12);
-    ctx.fillStyle = C.beige; ctx.fillRect(46, top + 6, 1098, 70); ctx.fillStyle = C.k; ctx.fillRect(46, top + 76, 1098, 6);
-    G.drawSprite(ctx, "envelope", 62, top + 9, 2);
-    text(ctx, "Inbox (99+)", 140, top + 56, "800 34px Rubik, sans-serif", C.ink);
-    text(ctx, "Fri 4:58 PM", 1124, top + 56, "700 30px Rubik, sans-serif", C.slate, "right");
-    // Left: title
-    const ly = top + 170;
-    text(ctx, "Inbox", 84, ly, "800 96px Rubik, sans-serif", C.ink);
-    text(ctx, "Zero Hero", 84, ly + 100, "800 96px Rubik, sans-serif", C.ink);
-    text(ctx, "Swipe your way to zero.", 86, ly + 168, "500 34px Rubik, sans-serif", C.ink);
-    text(ctx, "Reply-all is coming.", 86, ly + 212, "500 34px Rubik, sans-serif", C.ink);
-    // Buttons
-    const by = top + bh - 96;
-    [["← Archive", C.sky, 84], ["↑ Snooze", C.sunny, 284], ["Reply →", C.glow, 484]].forEach(function (b) {
-      box(4, ctx, b[2], by, 180, 62, b[1], 6);
-      text(ctx, b[0], b[2] + 90, by + 42, "700 28px Rubik, sans-serif", C.k, "center");
-    });
-    // Right: the card stack
-    const cl = 700, ct = top + 112, cw = 410, ch = bh - 150;
-    box(4, ctx, cl + 20, ct + 20, cw, ch, C.beige);
-    box(4, ctx, cl + 10, ct + 10, cw, ch, C.white);
-    ctx.save();
-    ctx.translate(cl + cw / 2, ct + ch / 2); ctx.rotate(-0.04); ctx.translate(-(cl + cw / 2), -(ct + ch / 2));
-    sampleCard(ctx, cl, ct, cw, ch, "gary", "Gary Pruitt", "Facilities · 9:02 AM", "Who took my stapler",
-      "Whoever took the good stapler from desk 4B: I am not angry. I am disappointed.", "Reply-all · 412 people");
-    ctx.restore();
+    G.drawSprite(ctx, "envelope", 56, 70, 3);
+    text(ctx, "Inbox", 56, 250, "800 78px Rubik, sans-serif", C.ink);
+    text(ctx, "Zero Hero", 56, 334, "800 78px Rubik, sans-serif", C.ink);
+    text(ctx, "Swipe your way to zero.", 58, 414, "500 32px Rubik, sans-serif", C.ink);
+    text(ctx, "Reply-all is coming.", 58, 456, "500 32px Rubik, sans-serif", C.ink);
+    text(ctx, "memoryleakgames.com", 58, 560, "700 24px Rubik, sans-serif", C.ink);
+    drawClient(ctx, 500, 40, 660, 550);
   };
 })();

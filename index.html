@@ -29,7 +29,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -38,9 +38,6 @@
       <div class="titlebar">
         <span class="tb-icon" id="tb-icon" aria-hidden="true"></span>
         <span class="tb-title" id="tb-title">Inbox Zero Hero</span>
-        <span class="tb-stat" id="tb-clock" hidden></span>
-        <span class="tb-stat tb-score" id="tb-score" hidden></span>
-        <button type="button" class="tb-btn" id="pause-btn" aria-label="Pause" hidden>II</button>
         <button type="button" class="tb-btn" id="mute-btn" aria-pressed="false" aria-label="Sound on">♪</button>
       </div>
 
@@ -72,43 +69,6 @@
           <div class="side">
             <button type="button" class="btn primary" id="r-go">Start Monday ▶</button>
             <p class="keys">Swipe the card, tap the buttons, or use ← ↑ → (A W D).</p>
-          </div>
-        </section>
-
-        <!-- Playing -->
-        <section class="screen play" id="s-play" hidden>
-          <div class="stage" id="stage">
-            <div class="card" id="card" aria-live="polite">
-              <div class="c-head">
-                <span class="avatar" id="c-avatar"></span>
-                <span class="c-from"><b id="c-name"></b><span id="c-meta"></span></span>
-              </div>
-              <div class="c-badges" id="c-badges"></div>
-              <div class="c-subj" id="c-subj"></div>
-              <div class="c-body" id="c-body"></div>
-              <div class="stamp" id="c-stamp"></div>
-            </div>
-            <div class="empty" id="empty" hidden>
-              <b>Inbox zero.</b>
-              <span>Enjoy it. It won't last.</span>
-            </div>
-            <div class="toast" id="toast" hidden></div>
-          </div>
-          <div class="actions">
-            <div class="meter"><span class="unread" id="unread">0</span><span class="u-label">unread</span><span class="mult" id="mult"></span></div>
-            <button type="button" class="act a-archive" data-act="A"><span class="arr">←</span> Archive<small class="hint">needs you: never</small></button>
-            <button type="button" class="act a-snooze" data-act="S"><span class="arr">↑</span> Snooze<small class="hint">needs you: someday</small></button>
-            <button type="button" class="act a-reply" data-act="R">Reply <span class="arr">→</span><small class="hint">needs you: now</small></button>
-          </div>
-          <div class="pause" id="pause" hidden>
-            <div class="memo">
-              <h2>Paused</h2>
-              <p id="p-rule"></p>
-              <div class="row">
-                <button type="button" class="btn primary" id="resume-btn">Resume ▶</button>
-                <button type="button" class="btn" id="quit-btn">Quit</button>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -159,6 +119,67 @@
       </div>
     </div>
   </main>
+
+  <!-- Playing: the HyperMail Online client fills the screen (the game's world; menus stay in the studio window) -->
+  <section class="hm" id="s-play" hidden>
+    <div class="hm-title">
+      <span class="hm-logo" id="hm-logo" aria-hidden="true"></span>
+      <span class="hm-name"><b>HyperMail</b> Online</span>
+      <span class="hm-folder" id="hm-folder">Inbox</span>
+      <span class="hm-stat" id="tb-clock"></span>
+      <span class="hm-stat hm-score" id="tb-score"></span>
+      <button type="button" class="hm-tbtn" id="pause-btn" aria-label="Pause">II</button>
+      <button type="button" class="hm-tbtn" id="hm-mute" aria-pressed="false" aria-label="Sound on">♪</button>
+    </div>
+    <div class="hm-tools">
+      <button type="button" class="act a-archive" data-act="A"><span class="ico" data-ico="tArchive"></span><span class="lbl"><span class="arr">←</span> Archive<small class="hint">needs you: never</small></span></button>
+      <button type="button" class="act a-snooze" data-act="S"><span class="ico" data-ico="tSnooze"></span><span class="lbl"><span class="arr">↑</span> Snooze<small class="hint">needs you: someday</small></span></button>
+      <button type="button" class="act a-reply" data-act="R"><span class="ico" data-ico="tReply"></span><span class="lbl">Reply <span class="arr">→</span><small class="hint">needs you: now</small></span></button>
+      <div class="meter"><span class="unread" id="unread">0</span><span class="u-label">unread</span><span class="mult" id="mult"></span></div>
+    </div>
+    <div class="hm-main">
+      <nav class="hm-folders" aria-label="Folders">
+        <span class="fd on"><i data-ico="fInbox"></i>Inbox <b id="f-inbox">0</b></span>
+        <span class="fd"><i data-ico="fSnooze"></i>Snoozed <b id="f-snoozed">0</b></span>
+        <span class="fd"><i data-ico="fArchive"></i>Archive <b id="f-archive">0</b></span>
+        <span class="fd"><i data-ico="fSent"></i>Sent <b id="f-sent">0</b></span>
+      </nav>
+      <div class="hm-right">
+        <ol class="hm-list" id="hm-list" aria-label="Coming up"></ol>
+        <div class="stage" id="stage">
+          <div class="card" id="card" aria-live="polite">
+            <div class="c-head">
+              <span class="avatar" id="c-avatar"></span>
+              <div class="c-fields">
+                <div><span class="k">From:</span> <b id="c-name"></b> <span class="c-role" id="c-role"></span></div>
+                <div><span class="k">Subject:</span> <b class="c-subj" id="c-subj"></b></div>
+                <div><span class="k">Received:</span> <span id="c-meta"></span></div>
+              </div>
+            </div>
+            <div class="c-badges" id="c-badges"></div>
+            <div class="c-body" id="c-body"></div>
+            <div class="stamp" id="c-stamp"></div>
+          </div>
+          <div class="empty" id="empty" hidden>
+            <b>Inbox zero.</b>
+            <span>Enjoy it. It won't last.</span>
+          </div>
+          <div class="gotmail" id="gotmail" hidden><span class="gm-ico" id="gm-ico" aria-hidden="true"></span>You've received mail!</div>
+          <div class="toast" id="toast" hidden></div>
+        </div>
+      </div>
+    </div>
+    <div class="pause" id="pause" hidden>
+      <div class="memo">
+        <h2>Paused</h2>
+        <p id="p-rule"></p>
+        <div class="row">
+          <button type="button" class="btn primary" id="resume-btn">Resume ▶</button>
+          <button type="button" class="btn" id="quit-btn">Quit</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <script src="js/audio.js"></script>
   <script src="js/sprites.js"></script>

@@ -40,3 +40,7 @@ Full design doc: https://claude.ai/artifact/Q54o7wmuvnzaTmxRqaToYC. This is the 
 
 ## Not in the first version
 A daily seeded inbox, leaderboards, accounts, per-title pages, more weeks.
+
+## Refit (5 Dec 2026)
+Play area became HyperMail Online, a full-screen mid-90s dial-up mail client (studio rule: brand on the frame, a
+world in the play area). Rules and tuning unchanged. Details in CLAUDE.md under "Look".
