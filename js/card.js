@@ -155,7 +155,7 @@
     const rl = L + 8 + fw + 8, rw = L + W - 8 - rl;
     sunk(ctx, rl, mt, rw, 4 * 26 + 4, C.white);
     [["Gary Pruitt", "ALL", "Who took my stapler", "9:02 AM"], ["Diane Whitlock", "", "k", "4:51 PM"],
-      ["Mum", "", "Are you alive?", "4:50 PM"], ["IT Helpdesk", "", "URGENT: password expires", "4:47 PM"]].forEach(function (r, i) {
+      ["Mom", "", "Are you alive?", "4:50 PM"], ["IT Helpdesk", "", "URGENT: password expires", "4:47 PM"]].forEach(function (r, i) {
       const y = mt + 3 + i * 26;
       ctx.fillStyle = i === 0 ? HM.goldL : i % 2 ? HM.alt : C.white; ctx.fillRect(rl + 3, y, rw - 4, 26);
       text(ctx, r[0], rl + 10, y + 18, "700 14px Rubik, sans-serif", C.ink);
