@@ -193,7 +193,16 @@
     });
     $("c-subj").textContent = m.subj;
     $("c-body").textContent = m.body;
+    fitBody();
     if (fresh !== false) { card.classList.remove("enter"); void card.offsetWidth; card.classList.add("enter"); }
+  }
+
+  // Large and TV text: the longest messages shrink a little rather than run off the card.
+  function fitBody() {
+    const body = $("c-body"), c = $("card");
+    body.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(body).fontSize);
+    while (c.scrollHeight > c.clientHeight + 1 && size > 12) body.style.fontSize = (size -= 1) + "px";
   }
 
   // The message list: the open message first (highlighted), then what's coming.
@@ -497,7 +506,7 @@
     rows: ["sound", "volume", "text", "motion", "swap", "rumble"],
     oldMute: "izh.muted",
     beforeOpen: pause,
-    apply: function (s) { G.sound.setMuted(!s.sound); G.sound.setVolume(s.volume); syncMute(); },
+    apply: function (s) { G.sound.setMuted(!s.sound); G.sound.setVolume(s.volume); syncMute(); if (run) fitBody(); },
     frame: function (io) {
       if (io.hit("left")) act("A"); else if (io.hit("right")) act("R"); else if (io.hit("up")) act("S");
     },
