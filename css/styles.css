@@ -264,7 +264,7 @@ p { margin: 0 0 10px; }
 /* Pause: a studio card over the client */
 .pause { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
   padding: 16px; background: rgba(20, 33, 61, .82); }
-.pause .memo { flex: none; max-width: 460px; background: var(--paper); border: 3px solid var(--k); box-shadow: 5px 5px 0 var(--k); padding: 16px; }
+.pause .memo { flex: 0 1 460px; min-width: 0; max-height: 100%; overflow: auto; background: var(--paper); border: 3px solid var(--k); box-shadow: 5px 5px 0 var(--k); padding: 16px; }
 
 /* ---- Tall, narrow screens (phones held upright) ---- */
 @media (max-aspect-ratio: 1/1) {
@@ -357,4 +357,28 @@ p { margin: 0 0 10px; }
   .hm-name span, .hm-folder::before { display: none; }
   .c-badges { display: none; }
   .c-fields > div:last-child { display: none; }
+}
+
+/* ---- Controllers, Settings and TV (studio standard) ---- */
+/* Motion follows the shared Motion setting, which follows the device unless changed (js/input.js sets the class). */
+html.ml-reduce-motion .card.enter, html.ml-reduce-motion .gotmail.pop, html.ml-reduce-motion .fd.bump b { animation: none; }
+html.ml-reduce-motion .card.fly { transition: opacity .15s; }
+/* Large and TV text zoom the frame and the mail client (--ml-zoom, from js/menus.js); TV keeps 5% clear of every edge. */
+#app, .hm { zoom: var(--ml-zoom, 1); }
+html.ml-tv body { padding: var(--ml-safe); }
+@media (min-width: 600px) and (min-height: 600px) {
+  html.ml-tv .hm { border: 2px solid #000; }
+  html.ml-tv #app { padding: 6px 6px 8px 0; }
+}
+html.ml-tv .btn { min-height: 48px; }
+/* Menu buttons in two even columns, so the D-pad and arrow keys move between them predictably. */
+.start-text .row, .pause .row { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; }
+.hm { min-width: 0; }
+@media (max-aspect-ratio: 1/1) { .hm { grid-template-columns: minmax(0, 1fr); } .hm-name { min-width: 0; overflow: hidden; } }
+@media (max-width: 420px) { .row .btn { padding-left: 10px; padding-right: 10px; font-size: 16px; } }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .pause { padding: 6px; }
+  .pause .memo { flex-basis: 660px; padding: 10px 12px; }
+  .pause p { font-size: 15px; }
+  .pause .row { grid-template-columns: repeat(4, auto); gap: 10px; }
 }

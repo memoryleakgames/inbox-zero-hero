@@ -51,6 +51,8 @@
             <p class="how">One workweek of email. <b>Reply</b>, <b>archive</b> or <b>snooze</b> each message. 99 unread and you burn out.</p>
             <div class="row">
               <button type="button" class="btn primary" id="start-btn">Start Monday ▶</button>
+              <button type="button" class="btn" data-ml-help>How to play</button>
+              <button type="button" class="btn" data-ml-settings>Settings</button>
               <button type="button" class="btn" id="file-btn">Performance file</button>
             </div>
             <p class="fine" id="best-line"></p>
@@ -68,7 +70,7 @@
           </div>
           <div class="side">
             <button type="button" class="btn primary" id="r-go">Start Monday ▶</button>
-            <p class="keys">Swipe the card, tap the buttons, or use ← ↑ → (A W D).</p>
+            <p class="keys">Swipe the card, tap the buttons, or use ← ↑ → (A W D). On a controller, the D-pad.</p>
           </div>
         </section>
 
@@ -113,7 +115,7 @@
             <ul class="titles" id="f-list"></ul>
           </div>
           <div class="side">
-            <button type="button" class="btn primary" id="f-back">Back</button>
+            <button type="button" class="btn primary" id="f-back" data-ml-back>Back</button>
           </div>
         </section>
       </div>
@@ -175,7 +177,9 @@
         <p id="p-rule"></p>
         <div class="row">
           <button type="button" class="btn primary" id="resume-btn">Resume ▶</button>
-          <button type="button" class="btn" id="quit-btn">Quit</button>
+          <button type="button" class="btn" data-ml-help>How to play</button>
+          <button type="button" class="btn" data-ml-settings>Settings</button>
+          <button type="button" class="btn" id="quit-btn">Quit to title</button>
         </div>
       </div>
     </div>
@@ -186,6 +190,8 @@
   <script src="js/mail.js"></script>
   <script src="js/game.js"></script>
   <script src="js/card.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/menus.js"></script>
   <script src="js/main.js"></script>
   <script src="https://memoryleakgames.com/brand/arcade-bar.js" defer></script>
   <script src="https://memoryleakgames.com/brand/home-screen-tip.js" defer></script>

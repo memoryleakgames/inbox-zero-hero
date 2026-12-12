@@ -7,7 +7,7 @@ change it when the rules change. Writing review doc (all player-facing copy, gen
 https://claude.ai/artifact/UUABse9tRrGY4doxvKiXcH
 
 ## Layout
-Classic scripts sharing `window.IZH`; load order audio, sprites, mail, game, card, main.
+Classic scripts sharing `window.IZH`; load order audio, sprites, mail, game, card, input, menus, main.
 - `js/mail.js` – ALL player-facing writing: `CAST` (8 recurring senders), `MAIL` (message groups, each with the
   first day it can appear and its rule tag; a message is `[from, subject, body, action]`, action R/A/S), wrong-call
   `FOLLOWUPS` (keyed right action + action taken), snooze `RETURNS`, reply-all spawns, quick syncs, `WHY` (shown on a
@@ -47,7 +47,12 @@ Classic scripts sharing `window.IZH`; load order audio, sprites, mail, game, car
   (later, no rush, next month), archive subjects are neither. Keep that true when adding mail.
 - Monday can't burn out (`TUNING.SAFE_DAYS`). Pace is tuned so a ~4 s/card player finishes the week (`node tools/sim.js`).
 - Rule-group messages only appear from their day; everything else is shuffled across the week.
-- Saved data: `localStorage` keys `izh.best`, `izh.titles`, `izh.muted` only.
+- Saved data: `localStorage` keys `izh.best`, `izh.titles`. Sound, text size and so on are in the shared `ml.settings`
+  (`izh.muted` is only read once, to carry an old mute over).
+- Controls follow the studio standard: `js/input.js` is a copy of `site/brand/input.js`, and `js/menus.js` (the same file
+  in every game that has it) adds How to play, Settings, full screen and the Large/TV zoom (`--ml-zoom`). Controller:
+  D-pad or stick left/up/right = archive/snooze/reply, Start pauses, Select is How to play. It pauses when the window
+  loses focus or the controller unplugs. Menu buttons sit in even columns so D-pad moves are predictable.
 - Short screens: every screen's main button must show at 700x260 under the arcade bar (tested; the play screen puts
   the buttons in a right-hand column, rule/day-end/review screens put buttons in a side column).
 - Local server: launch config `inbox-zero-hero` (port 8180) in `memoryleakgames/.claude/launch.json` serves the

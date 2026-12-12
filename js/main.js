@@ -1,5 +1,5 @@
 /* Inbox Zero Hero – screens, input (swipe, buttons, keys), the frame loop and sharing.
-   Saved data: localStorage izh.best (best score), izh.titles (earned title ids), izh.muted (audio.js). */
+   Saved data: localStorage izh.best (best score), izh.titles (earned title ids). Sound, text size and so on are in the shared ml.settings. */
 (function () {
   "use strict";
   const G = window.IZH, T = G.TUNING;
@@ -23,6 +23,23 @@
     } catch (e) { /* ignore */ }
   }
 
+  // ---- Controllers, How to play and Settings (studio standard: js/input.js and js/menus.js) ----
+  const input = window.ML.input.create({
+    actions: {
+      left: { keys: ["ArrowLeft", "KeyA"], pad: [14], axis: [0, -1], label: "Archive", touch: "Swipe left" },
+      up: { keys: ["ArrowUp", "KeyW"], pad: [12], axis: [1, -1], label: "Snooze", touch: "Swipe up" },
+      right: { keys: ["ArrowRight", "KeyD"], pad: [15], axis: [0, 1], label: "Reply", touch: "Swipe right" },
+      confirm: { keys: ["Enter", "Space"], pad: [0], label: "Press a menu button", touch: "Tap" },
+      back: { keys: ["Escape", "Backspace"], pad: [1], label: "Back in menus" },
+      pause: { keys: ["Escape", "KeyP"], pad: [9], label: "Pause", touch: "Pause button" },
+      help: { keys: ["KeyH", "Slash"], pad: [8], label: "How to play" },
+      mute: { keys: ["KeyM"], pad: [], label: "Sound on or off", touch: "♪ button" },
+    },
+    onPause: pause,
+    onPauseKey: pauseKey,
+    onMenuBack: function () { if (paused && screen === "play") resume(); },
+  });
+
   // ---- Screens ----
   function show(id) {
     screen = id;
@@ -30,7 +47,7 @@
     // The play screen is the HyperMail client, full screen; every other screen sits in the studio window.
     $("app").hidden = id === "play";
     const btn = document.querySelector("#s-" + id + " .btn.primary");
-    if (btn && !touch) btn.focus({ preventScroll: true });
+    if (btn && (!touch || ["keyboard", "pad"].indexOf(input.device()) >= 0)) btn.focus({ preventScroll: true });
   }
 
   function showStart() {
@@ -240,7 +257,7 @@
     if (a !== "S") filed[a]++;
     flyOut(a, res, fromDrag);
     G.sound.whoosh(a);
-    if (res.correct) G.sound.right(res.mult); else { G.sound.wrong(); toast(res.why); }
+    if (res.correct) G.sound.right(res.mult); else { G.sound.wrong(); input.rumble(undefined, 160, 0.5); toast(res.why); }
     if (res.spawned === "storm" && res.correct) toast("Reply sent to all 412 people. Brace yourself.");
     renderCard();
     renderList();
@@ -329,11 +346,9 @@
   document.addEventListener("keydown", function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
-    if (screen === "play") {
-      if (paused) { if (k === "escape" || k === "p") { e.preventDefault(); resume(); } return; }
+    if (screen === "play" && !paused && !menus.top()) { // Esc and P: js/input.js calls pauseKey
       const map = { arrowright: "R", d: "R", arrowleft: "A", a: "A", arrowup: "S", w: "S" };
       if (map[k]) { e.preventDefault(); act(map[k]); }
-      else if (k === "escape" || k === "p") { e.preventDefault(); pause(); }
     }
   });
 
@@ -344,12 +359,12 @@
     $("p-rule").textContent = "Today's rule, " + G.DAYS[run.day].rule.toLowerCase() + ": " + G.DAYS[run.day].text +
       (run.day >= 2 ? " " + G.PRECEDENCE : "");
     $("pause").hidden = false;
-    if (!touch) $("resume-btn").focus({ preventScroll: true });
+    $("resume-btn").focus({ preventScroll: true });
   }
+  function pauseKey() { if (menus.top()) return; if (paused) resume(); else pause(); }
   function resume() {
     paused = false; $("pause").hidden = true; last = performance.now();
   }
-  document.addEventListener("visibilitychange", function () { if (document.hidden) pause(); });
 
   // ---- Frame loop ----
   function frame(now) {
@@ -467,8 +482,26 @@
       m.setAttribute("aria-label", G.sound.muted ? "Sound off" : "Sound on");
     });
   }
-  mutes.forEach(function (m) { m.addEventListener("click", function () { G.sound.setMuted(!G.sound.muted); syncMute(); G.sound.click(); }); });
-  syncMute();
+  mutes.forEach(function (m) { m.addEventListener("click", function () { menus.mute(); G.sound.click(); }); });
+
+  const menus = window.ML.menus({
+    input: input,
+    screen: function () { return screen === "play" ? (paused ? $("pause") : null) : $("s-" + screen); },
+    help: function () {
+      const today = screen === "play" && run ? "<p><b>Today's rule:</b> " + G.DAYS[run.day].text + (run.day >= 2 ? " " + G.PRECEDENCE : "") + "</p>" : "";
+      return "<p>One workweek of email. Every message has one right answer:</p>" +
+        "<ul><li><b>Reply</b> if it needs you now.</li><li><b>Archive</b> if it never needs you.</li><li><b>Snooze</b> if it needs you someday. It comes back.</li></ul>" +
+        "<p>Each morning adds a new rule. A wrong call brings a follow-up. At 99 unread you burn out; make it to Friday, 5 PM, to win.</p>" + today;
+    },
+    table: ["left", "up", "right", "confirm", "back", "pause", "help", "mute"],
+    rows: ["sound", "volume", "text", "motion", "swap", "rumble"],
+    oldMute: "izh.muted",
+    beforeOpen: pause,
+    apply: function (s) { G.sound.setMuted(!s.sound); G.sound.setVolume(s.volume); syncMute(); },
+    frame: function (io) {
+      if (io.hit("left")) act("A"); else if (io.hit("right")) act("R"); else if (io.hit("up")) act("S");
+    },
+  });
 
   // Title bar icon and start-screen art.
   const icon = G.spriteCanvas("envelope", 1);
